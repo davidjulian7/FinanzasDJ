@@ -10,7 +10,7 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
     const user = await requireUser();
     if (!user) return unauthorized();
     const { id } = await params;
-    const body = (await req.json()) as Partial<TxInput>;
+    const body = (await req.json()) as Partial<TxInput> & { recordarGasto?: boolean };
     const input = {
       descripcion: body.descripcion ?? "",
       monto: Number(body.monto),

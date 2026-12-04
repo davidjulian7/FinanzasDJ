@@ -11,6 +11,7 @@ const inter = Inter({
   subsets: ["latin"],
 });
 
+
 const jetbrainsMono = JetBrains_Mono({
   variable: "--font-jetbrains",
   subsets: ["latin"],

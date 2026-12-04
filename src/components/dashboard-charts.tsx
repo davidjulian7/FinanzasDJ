@@ -38,7 +38,7 @@ function ChartTooltip({
 }) {
   if (!active || !payload?.length) return null;
   return (
-    <div className="rounded-lg border border-border bg-popover px-3 py-2 text-xs shadow-xl">
+    <div className="rounded-2xl border border-border/80 bg-popover/95 px-4 py-3 text-xs shadow-xl backdrop-blur-xl">
       {label != null && <p className="mb-1 font-medium text-muted-foreground">{label}</p>}
       {payload.map((p, i) => (
         <p key={i} className="flex items-center gap-2 font-mono" style={{ color: p.color ?? p.payload?.fill }}>
@@ -57,7 +57,7 @@ export function DonutChart({ data, height = 260 }: { data: Array<{ categoria: st
     <div style={{ height }} className="relative">
       <ResponsiveContainer width="100%" height="100%">
         <PieChart>
-          <Pie data={data} dataKey="monto" nameKey="categoria" innerRadius="58%" outerRadius="85%" paddingAngle={3} strokeWidth={0}>
+          <Pie data={data} dataKey="monto" nameKey="categoria" innerRadius="61%" outerRadius="88%" paddingAngle={4} cornerRadius={5} stroke="var(--card)" strokeWidth={3}>
             {data.map((d, i) => (
               <Cell key={i} fill={d.color} />
             ))}
@@ -81,9 +81,10 @@ export function NetWorthChart({ data, height = 260 }: { data: Array<{ label: str
         <AreaChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
           <defs>
             <linearGradient id="gradPatrimonio" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#4A5568" stopOpacity={0.45} />
-              <stop offset="100%" stopColor="#4A5568" stopOpacity={0.02} />
+              <stop offset="0%" stopColor="var(--primary)" stopOpacity={0.36} />
+              <stop offset="95%" stopColor="var(--primary)" stopOpacity={0.015} />
             </linearGradient>
+            <linearGradient id="strokePatrimonio" x1="0" y1="0" x2="1" y2="0"><stop stopColor="#d79142" /><stop offset="48%" stopColor="var(--primary)" /><stop offset="100%" stopColor="#71a878" /></linearGradient>
           </defs>
           <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
           <XAxis dataKey="label" tick={{ fontSize: 10, fill: "var(--muted-foreground)" }} tickLine={false} axisLine={false} interval="preserveStartEnd" minTickGap={24} />
@@ -96,7 +97,7 @@ export function NetWorthChart({ data, height = 260 }: { data: Array<{ label: str
             domain={["auto", "auto"]}
           />
           <Tooltip content={<ChartTooltip />} />
-          <Area type="monotone" dataKey="valor" name="Patrimonio" stroke="#4A5568" strokeWidth={2.5} fill="url(#gradPatrimonio)" />
+          <Area type="monotone" dataKey="valor" name="Patrimonio" stroke="url(#strokePatrimonio)" strokeWidth={3} activeDot={{ r: 6, stroke: "var(--card)", strokeWidth: 3, fill: "var(--primary)" }} dot={false} fill="url(#gradPatrimonio)" />
         </AreaChart>
       </ResponsiveContainer>
     </div>
@@ -114,8 +115,8 @@ export function FlowChart({ data, height = 260 }: { data: Array<{ label: string;
           <YAxis tick={{ fontSize: 10, fill: "var(--muted-foreground)" }} tickLine={false} axisLine={false} width={58} tickFormatter={(v: number) => formatCompact(v)} />
           <Tooltip content={<ChartTooltip />} cursor={{ fill: "var(--muted)", opacity: 0.4 }} />
           <Legend wrapperStyle={{ fontSize: 12 }} />
-          <Bar dataKey="ingresos" name="Ingresos" fill="#06D6A0" radius={[4, 4, 0, 0]} maxBarSize={28} />
-          <Bar dataKey="gastos" name="Gastos" fill="#EF4444" radius={[4, 4, 0, 0]} maxBarSize={28} />
+          <Bar dataKey="ingresos" name="Ingresos" fill="#27845f" radius={[7, 7, 2, 2]} maxBarSize={30} />
+          <Bar dataKey="gastos" name="Gastos" fill="#d47764" radius={[7, 7, 2, 2]} maxBarSize={30} />
         </BarChart>
       </ResponsiveContainer>
     </div>
@@ -156,10 +157,13 @@ function EmptyChart() {
 
 export function ChartCard({ title, subtitle, children, className }: { title: string; subtitle?: string; children: React.ReactNode; className?: string }) {
   return (
-    <div className={cn("glass glow-hover rounded-2xl border border-border p-5", className)}>
-      <div className="mb-3">
-        <h3 className="text-sm font-semibold">{title}</h3>
-        {subtitle && <p className="text-xs text-muted-foreground">{subtitle}</p>}
+    <div className={cn("glass glow-hover rounded-3xl border border-border/80 bg-card/75 p-5 shadow-sm sm:p-6", className)}>
+      <div className="mb-4 flex items-start justify-between gap-3">
+        <div>
+          <h3 className="text-base font-semibold">{title}</h3>
+          {subtitle && <p className="mt-1 text-xs text-muted-foreground">{subtitle}</p>}
+        </div>
+        <span aria-hidden="true" className="mt-1 size-2.5 rounded-full bg-primary/75 shadow-[0_0_0_4px_color-mix(in_srgb,var(--primary)_12%,transparent)]" />
       </div>
       {children}
     </div>

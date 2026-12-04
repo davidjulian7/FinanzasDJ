@@ -46,8 +46,8 @@ export function ApartadoCard({
           <IconByName name={apartado.icono} className="size-5" />
         </div>
         <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2">
-            <p className="truncate font-medium">{apartado.nombre}</p>
+          <p className="break-words pr-1 font-medium leading-snug">{apartado.nombre}</p>
+          <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
             {apartado.estado === "listo" && (
               <Badge className="gap-1 bg-positive/15 text-positive" variant="outline">
                 <Check className="size-3" /> Listo para pagar
@@ -64,7 +64,7 @@ export function ApartadoCard({
               </Badge>
             )}
           </div>
-          <p className="mt-0.5 text-xs text-muted-foreground">
+          <p className="mt-1.5 text-xs text-muted-foreground">
             {apartado.grupo ? (
               <span className="font-medium" style={{ color: apartado.grupo.color }}>
                 {apartado.grupo.label}
@@ -76,17 +76,18 @@ export function ApartadoCard({
             {periodicidad} · vence <span className="font-mono">{formatShortDate(apartado.vencimiento)}</span>
           </p>
         </div>
-        <div className="flex shrink-0 items-center gap-1">
-          <Button variant="ghost" size="icon" className="size-8" onClick={() => onEdit(apartado)} title="Editar">
-            <Edit className="size-3.5" />
-          </Button>
-          <Button variant="ghost" size="icon" className="size-8" onClick={() => onToggle(apartado)} title={apartado.activo ? "Desactivar" : "Activar"}>
-            {apartado.activo ? <ToggleRight className="size-3.5" /> : <ToggleLeft className="size-3.5" />}
-          </Button>
-          <Button variant="ghost" size="icon" className="size-8 text-destructive" onClick={() => onDelete(apartado)} title="Eliminar">
-            <Trash2 className="size-3.5" />
-          </Button>
-        </div>
+      </div>
+
+      <div className="mt-3 flex items-center justify-end gap-1 border-t border-border/70 pt-2">
+        <Button variant="ghost" size="sm" className="h-8 gap-1.5 px-2.5 text-xs text-muted-foreground hover:text-foreground" onClick={() => onEdit(apartado)} title="Editar apartado">
+          <Edit className="size-3.5" /> Editar
+        </Button>
+        <Button variant="ghost" size="sm" className="h-8 gap-1.5 px-2.5 text-xs text-muted-foreground hover:text-foreground" onClick={() => onToggle(apartado)} title={apartado.activo ? "Desactivar apartado" : "Activar apartado"}>
+          {apartado.activo ? <ToggleRight className="size-3.5" /> : <ToggleLeft className="size-3.5" />}{apartado.activo ? "Desactivar" : "Activar"}
+        </Button>
+        <Button variant="ghost" size="icon" className="size-8 shrink-0 text-destructive" onClick={() => onDelete(apartado)} title="Eliminar apartado" aria-label="Eliminar apartado">
+          <Trash2 className="size-3.5" />
+        </Button>
       </div>
 
       <div className="mt-3">

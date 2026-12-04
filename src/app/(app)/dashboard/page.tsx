@@ -106,6 +106,13 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-6">
+      <section className="editorial-grid relative isolate overflow-hidden rounded-[1.75rem] bg-[#123d30] px-6 py-7 text-white shadow-xl shadow-emerald-950/10 sm:px-8 sm:py-9">
+        <div className="absolute -right-12 -top-24 -z-10 size-72 rounded-full bg-[#83bd83]/20 blur-3xl" />
+        <div className="absolute -bottom-28 right-[28%] -z-10 size-64 rounded-full bg-[#d79142]/15 blur-3xl" />
+        <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-emerald-100/65">Tu panorama financiero</p>
+        <h2 className="font-display mt-3 max-w-2xl text-3xl leading-[1.05] tracking-tight sm:text-5xl">Tu dinero, con <span className="text-[#d9b77b]">dirección.</span></h2>
+        <p className="mt-3 max-w-lg text-sm leading-relaxed text-emerald-50/70">Una vista clara de lo que tienes, lo que debes y cómo avanza tu presupuesto.</p>
+      </section>
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex items-center gap-2">
           <DateRangePicker />

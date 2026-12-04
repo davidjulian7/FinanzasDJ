@@ -92,14 +92,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-screen">
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-border bg-sidebar/60 backdrop-blur-xl md:flex">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-border/80 bg-sidebar/90 backdrop-blur-xl md:flex">
         <Link href="/dashboard" className="flex items-center gap-3 px-6 py-6">
           <div className="btn-gradient flex size-10 items-center justify-center rounded-xl shadow-lg shadow-slate-900/40">
             <Wallet className="size-5 text-white" />
           </div>
           <div>
-            <p className="text-lg font-bold leading-tight">Finanzas</p>
-            <p className="text-xs text-muted-foreground">Control personal</p>
+            <p className="font-display text-xl font-semibold leading-tight tracking-tight">Finanzas</p>
+            <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground">Control personal</p>
           </div>
         </Link>
         <nav className="flex-1 space-y-1 px-3 py-2">
@@ -110,10 +110,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  "flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all duration-300",
+                  "relative flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all duration-200",
                   active
-                    ? "btn-gradient text-white shadow-lg shadow-slate-900/40"
-                    : "text-muted-foreground hover:bg-accent hover:text-foreground"
+                    ? "bg-primary/10 text-primary before:absolute before:inset-y-2.5 before:-left-3 before:w-1 before:rounded-r-full before:bg-primary"
+                    : "text-muted-foreground hover:bg-accent/70 hover:text-foreground"
                 )}
               >
                 <item.icon className="size-4.5" />
@@ -155,7 +155,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </Link>
           <span className="font-bold">Finanzas</span>
         </div>
-        <h1 className="hidden text-xl font-bold md:block">{title}</h1>
+        <h1 className="font-display hidden text-2xl font-semibold tracking-tight md:block">{title}</h1>
         <div className="flex items-center gap-2">
           <Button variant="ghost" size="icon" onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}>
             {resolvedTheme === "dark" ? <Sun className="size-5" /> : <Moon className="size-5" />}
@@ -184,7 +184,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               href={item.href}
               className={cn(
                 "flex min-w-16 shrink-0 flex-col items-center gap-0.5 rounded-xl px-3 py-1.5 text-[11px] font-medium transition-colors",
-                active ? "text-primary" : "text-muted-foreground"
+                active ? "bg-primary/10 text-primary" : "text-muted-foreground"
               )}
             >
               <item.icon className="size-5" />

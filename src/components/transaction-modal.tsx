@@ -82,9 +82,9 @@ export function TransactionModal({
       .catch(() => {});
   }, [open, tx]);
 
-  const apartadoDeCategoria = useMemo(() => {
+  const apartadosDeCategoria = useMemo(() => {
     if (!categoryId || tipo === "transferencia" || tipo === "ingreso") return null;
-    return apartados.find((a) => a.categoriaId === Number(categoryId)) ?? null;
+    return apartados.filter((a) => a.categoriaId === Number(categoryId));
   }, [apartados, categoryId, tipo]);
 
   const categoriasFiltradas = useMemo(
@@ -323,25 +323,18 @@ export function TransactionModal({
                     Esta categoría no está asignada a un grupo de presupuesto: el gasto no contará en la 50/30/20.
                   </p>
                 )}
-                {apartadoDeCategoria && !tx && (
-                  <label
-                    className="flex cursor-pointer items-start gap-2 rounded-lg border border-border bg-muted/40 px-3 py-2 text-xs"
-                  >
-                    <input
-                      type="checkbox"
-                      checked={apartadoId === apartadoDeCategoria.id}
-                      onChange={(e) => setApartadoId(e.target.checked ? apartadoDeCategoria.id : null)}
-                      className="mt-0.5"
-                    />
-                    <span>
-                      Pagar desde el apartado{" "}
-                      <span className="font-medium" style={{ color: apartadoDeCategoria.color }}>
-                        {apartadoDeCategoria.nombre}
-                      </span>{" "}
-                      ({formatCurrency(apartadoDeCategoria.juntado)} juntados de {formatCurrency(apartadoDeCategoria.montoObjetivo)}).
-                      Así el gasto no vuelve a contar en el presupuesto.
-                    </span>
-                  </label>
+                {!!apartadosDeCategoria?.length && !tx && (
+                  <div className="space-y-1 rounded-lg border border-border bg-muted/40 px-3 py-2 text-xs">
+                    <Label htmlFor="tx-apartado" className="text-xs">Pagar desde un apartado (opcional)</Label>
+                    <Select value={apartadoId == null ? "ninguno" : String(apartadoId)} onValueChange={(v) => setApartadoId(v === "ninguno" ? null : Number(v))}>
+                      <SelectTrigger id="tx-apartado"><SelectValue placeholder="Selecciona un apartado" /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="ninguno">No usar apartado</SelectItem>
+                        {apartadosDeCategoria.map((ap) => <SelectItem key={ap.id} value={String(ap.id)}>{ap.nombre} · {formatCurrency(ap.juntado)} juntados</SelectItem>)}
+                      </SelectContent>
+                    </Select>
+                    <p className="text-muted-foreground">El gasto no volverá a contar en el presupuesto.</p>
+                  </div>
                 )}
               </div>
             )}

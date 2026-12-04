@@ -29,6 +29,7 @@ export function ApartadoCard({
   const registradoHoy = apartadoQuincena.registrado;
   const periodicidad = apartado.periodicidad === "mensual" ? "mensual" : "anual";
   const auto = apartado.montoQuincena == null;
+  const pagadoEsteMes = apartado.ultimoPago?.slice(0, 7) === new Date().toISOString().slice(0, 7);
 
   return (
     <div
@@ -50,6 +51,11 @@ export function ApartadoCard({
             {apartado.estado === "listo" && (
               <Badge className="gap-1 bg-positive/15 text-positive" variant="outline">
                 <Check className="size-3" /> Listo para pagar
+              </Badge>
+            )}
+            {pagadoEsteMes && (
+              <Badge className="gap-1 bg-positive/15 text-positive" variant="outline">
+                <Check className="size-3" /> Pagado este mes
               </Badge>
             )}
             {apartado.estado === "atrasado" && (

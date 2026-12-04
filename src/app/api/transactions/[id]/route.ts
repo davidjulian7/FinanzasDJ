@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { apiError, handleError, unauthorized } from "@/lib/api-server";
 import { requireUser } from "@/lib/auth";
-import { actualizarTransaccion, eliminarTransaccion, type TxInput } from "@/lib/services";
+import { actualizarTransaccion, eliminarTransaccion, recordarGastoAjuste, type TxInput } from "@/lib/services";
 
 export const dynamic = "force-dynamic";
 
@@ -11,7 +11,7 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
     if (!user) return unauthorized();
     const { id } = await params;
     const body = (await req.json()) as Partial<TxInput>;
-    await actualizarTransaccion(user.id, Number(id), {
+    const input = {
       descripcion: body.descripcion ?? "",
       monto: Number(body.monto),
       tipo: (body.tipo ?? "gasto") as TxInput["tipo"],
@@ -21,8 +21,13 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
       apartadoId: body.apartadoId ? Number(body.apartadoId) : null,
       fecha: body.fecha ?? "",
       notas: body.notas ?? null,
-    });
-    return NextResponse.json({ ok: true });
+    };
+    if (body.recordarGasto === true) {
+      const nueva = await recordarGastoAjuste(user.id, Number(id), input);
+      return NextResponse.json({ ok: true, id: nueva.id });
+    }
+    await actualizarTransaccion(user.id, Number(id), input);
+    return NextResponse.json({ ok: true, id: Number(id) });
   } catch (e) {
     if (e instanceof Error) return apiError(e.message);
     return handleError(e);

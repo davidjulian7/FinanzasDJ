@@ -1,7 +1,7 @@
 import { and, asc, eq } from "drizzle-orm";
 import { isoDate } from "./format";
 import { db } from "./db";
-import { accounts, apartados, cuotas, debts, recurringExpenses, transactions } from "./db/schema";
+import { accounts, apartados, cuotas, debts, expenseCategories, recurringExpenses, transactions } from "./db/schema";
 
 export type TxTipo = "gasto" | "ingreso" | "transferencia";
 
@@ -195,6 +195,24 @@ export async function actualizarTransaccion(userId: string, id: number, input: T
       })
       .where(and(eq(transactions.id, id), eq(transactions.userId, userId)))
       .execute();
+  });
+}
+
+export async function recordarGastoAjuste(userId: string, id: number, input: TxInput) {
+  validar(input);
+  if (input.tipo !== "gasto" || !input.categoryId) throw new Error("El gasto recordado requiere una categoría de gasto");
+  return db.transaction(async (tx) => {
+    const [actual] = await tx.select().from(transactions).where(and(eq(transactions.id, id), eq(transactions.userId, userId))).for("update").execute();
+    if (!actual || actual.tipo !== "gasto" || actual.monto < input.monto) throw new Error("El monto recordado supera el ajuste disponible");
+    const [actualCat] = actual.categoryId ? await tx.select().from(expenseCategories).where(and(eq(expenseCategories.id, actual.categoryId), eq(expenseCategories.userId, userId))).execute() : [];
+    if (actualCat?.nombre !== "Ajuste / Dinero no registrado") throw new Error("La transacción no pertenece a la categoría de ajuste");
+    const [cat] = await tx.select().from(expenseCategories).where(and(eq(expenseCategories.id, input.categoryId), eq(expenseCategories.userId, userId))).execute();
+    if (!cat || cat.tipo !== "gasto") throw new Error("Categoría inválida");
+    const restante = Math.round((actual.monto - input.monto) * 100) / 100;
+    if (restante > 0) await tx.update(transactions).set({ monto: restante }).where(and(eq(transactions.id, id), eq(transactions.userId, userId))).execute();
+    else await tx.delete(transactions).where(and(eq(transactions.id, id), eq(transactions.userId, userId))).execute();
+    const [creada] = await tx.insert(transactions).values({ userId, descripcion: input.descripcion.trim(), monto: input.monto, tipo: "gasto", accountId: actual.accountId, categoryId: input.categoryId, fecha: input.fecha, notas: input.notas?.trim() || null }).returning({ id: transactions.id }).execute();
+    return creada;
   });
 }
 

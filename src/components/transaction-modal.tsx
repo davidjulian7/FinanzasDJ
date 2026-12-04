@@ -51,6 +51,7 @@ export function TransactionModal({
   const [notas, setNotas] = useState("");
   const [apartados, setApartados] = useState<ApartadoRow[]>([]);
   const [apartadoId, setApartadoId] = useState<number | null>(null);
+  const [recordarGasto, setRecordarGasto] = useState(false);
   const [descriptions, setDescriptions] = useState<string[]>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [highlightIdx, setHighlightIdx] = useState(-1);
@@ -68,6 +69,7 @@ export function TransactionModal({
     setFecha(tx?.fecha ?? todayISO());
     setNotas(tx?.notas ?? "");
     setApartadoId(tx?.apartadoId ?? null);
+    setRecordarGasto(false);
     if (!tx) {
       api
         .get<ApartadoRow[]>("/api/apartados")
@@ -115,6 +117,9 @@ export function TransactionModal({
     if (!accountId) return toast.error("Selecciona una cuenta");
     if (tipo === "transferencia" && !accountDestinoId) return toast.error("Selecciona la cuenta destino");
     if (tipo !== "transferencia" && !categoryId) return toast.error("Selecciona una categoría");
+    const ajuste = categorias.find((c) => c.nombre === "Ajuste / Dinero no registrado" && c.tipo === "gasto");
+    const editandoAjuste = !!tx && tx.tipo === "gasto" && tx.categoryId === ajuste?.id;
+    if (recordarGasto && editandoAjuste && m > tx.monto) return toast.error("El monto recordado no puede superar el monto del ajuste");
 
     const body = {
       descripcion,
@@ -126,6 +131,7 @@ export function TransactionModal({
       apartadoId: tipo === "gasto" && apartadoId != null ? apartadoId : null,
       fecha,
       notas: notas || null,
+      recordarGasto: recordarGasto && editandoAjuste,
     };
 
     setLoading(true);
@@ -157,7 +163,7 @@ export function TransactionModal({
         budgetGroupKey: cat?.budgetGroup?.key ?? null,
         apartado: apElegido?.nombre ?? null,
       });
-      toast.success(tx ? "Transacción actualizada" : "Movimiento registrado");
+      toast.success(recordarGasto && editandoAjuste ? "Gasto recordado y ajuste actualizado" : tx ? "Transacción actualizada" : "Movimiento registrado");
       onOpenChange(false);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Error al guardar");
@@ -318,6 +324,25 @@ export function TransactionModal({
                     ))}
                   </SelectContent>
                 </Select>
+                {tx?.tipo === "gasto" && categorias.some((c) => c.id === tx.categoryId && c.nombre === "Ajuste / Dinero no registrado") && (
+                  <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-border bg-muted/40 px-3 py-2 text-xs">
+                    <input type="checkbox" checked={recordarGasto} onChange={(e) => {
+                      setRecordarGasto(e.target.checked);
+                      if (e.target.checked) {
+                        setMonto(tx.monto.toFixed(2));
+                        setCategoryId("");
+                        setApartadoId(null);
+                      } else {
+                        setMonto(String(tx.monto));
+                        setCategoryId(String(tx.categoryId));
+                      }
+                    }} />
+                    ¿Recordaste en qué gastaste?
+                  </label>
+                )}
+                {recordarGasto && tx && (
+                  <p className="text-[11px] text-muted-foreground">Elige la categoría y los datos del gasto recordado. Monto máximo: {formatCurrency(tx.monto)}; el restante conservará la categoría de ajuste.</p>
+                )}
                 {categoriaElegida && !categoriaElegida.budgetGroup && tipo !== "ingreso" && (
                   <p className="text-[11px] text-muted-foreground">
                     Esta categoría no está asignada a un grupo de presupuesto: el gasto no contará en la 50/30/20.

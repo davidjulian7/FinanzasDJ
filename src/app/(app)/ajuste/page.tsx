@@ -253,8 +253,8 @@ export default function AjustePage() {
               />
               <div className="flex items-center gap-3 mb-4">
                 <div
-                  className="flex size-10 items-center justify-center rounded-xl"
-                  style={{ backgroundColor: `${cuenta.color}22`, color: cuenta.color }}
+                  className="icon-tile flex size-11 items-center justify-center rounded-2xl"
+                  style={{ "--icon-color": cuenta.color } as React.CSSProperties}
                 >
                   <IconByName name={cuenta.icono} className="size-5" />
                 </div>

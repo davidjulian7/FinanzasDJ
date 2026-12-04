@@ -158,8 +158,8 @@ export default function RecurringExpensesPage() {
                   >
                     <div className="flex items-center gap-3 min-w-0 flex-1">
                       <div
-                        className="flex size-10 shrink-0 items-center justify-center rounded-lg"
-                        style={{ backgroundColor: `${item.expenseCategory?.color || "#2D3748"}22`, color: item.expenseCategory?.color || "#2D3748" }}
+                        className="icon-tile flex size-11 shrink-0 items-center justify-center rounded-2xl"
+                        style={{ "--icon-color": item.expenseCategory?.color || "#526779" } as React.CSSProperties}
                       >
                         <Tag className="size-4" />
                       </div>

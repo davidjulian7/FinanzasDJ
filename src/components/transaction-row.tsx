@@ -3,7 +3,7 @@
 import { ArrowDownLeft, ArrowRight, Pencil, Trash2 } from "lucide-react";
 import type { TxRow } from "@/lib/types";
 import { formatCurrency, formatDate } from "@/lib/format";
-import { IconByName } from "@/components/icon-registry";
+import { IconByName, visibleIconColor } from "@/components/icon-registry";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 
@@ -25,8 +25,8 @@ export function TransactionRow({
   return (
     <div className="group flex items-center gap-3 rounded-xl px-2 py-2.5 transition-colors hover:bg-accent/60">
       <div
-        className="flex size-10 shrink-0 items-center justify-center rounded-xl"
-        style={{ backgroundColor: `${tx.color ?? "#6B6B85"}22`, color: tx.color ?? "#6B6B85" }}
+        className="icon-tile flex size-11 shrink-0 items-center justify-center rounded-2xl"
+        style={{ "--icon-color": visibleIconColor(tx.color ?? "#526779") } as React.CSSProperties}
       >
         {esTransferencia ? (
           <ArrowRight className="size-4.5" />

@@ -3,7 +3,7 @@
 import { CalendarClock, CalendarDays, Pencil, Trash2 } from "lucide-react";
 import type { AccountRow } from "@/lib/types";
 import { formatCurrency } from "@/lib/format";
-import { IconByName } from "@/components/icon-registry";
+import { IconByName, visibleIconColor } from "@/components/icon-registry";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -37,8 +37,8 @@ export function AccountCard({
       <div className="flex items-start justify-between">
         <div className="flex items-center gap-3">
           <div
-            className="flex size-11 items-center justify-center rounded-xl"
-            style={{ backgroundColor: `${cuenta.color}22`, color: cuenta.color }}
+            className="icon-tile flex size-11 items-center justify-center rounded-xl"
+            style={{ "--icon-color": visibleIconColor(cuenta.color) } as React.CSSProperties}
           >
             <IconByName name={cuenta.icono} className="size-5" />
           </div>

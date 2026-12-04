@@ -1,7 +1,7 @@
 "use client";
 
 import { Edit, Check, PiggyBank, Trash2, ToggleLeft, ToggleRight, CalendarClock, ArrowRight } from "lucide-react";
-import { IconByName } from "@/components/icon-registry";
+import { IconByName, visibleIconColor } from "@/components/icon-registry";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { formatCurrency, formatShortDate } from "@/lib/format";
@@ -40,8 +40,8 @@ export function ApartadoCard({
     >
       <div className="flex items-start gap-3">
         <div
-          className="flex size-10 shrink-0 items-center justify-center rounded-lg"
-          style={{ backgroundColor: `${apartado.color}22`, color: apartado.color }}
+          className="icon-tile flex size-11 shrink-0 items-center justify-center rounded-2xl"
+          style={{ "--icon-color": visibleIconColor(apartado.color) } as React.CSSProperties}
         >
           <IconByName name={apartado.icono} className="size-5" />
         </div>

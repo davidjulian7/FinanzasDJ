@@ -1,4 +1,4 @@
-import { and, desc, eq, gte, lte } from "drizzle-orm";
+import { and, desc, eq, gte, lte, sql } from "drizzle-orm";
 import { db } from "./db";
 import { accounts, apartadoContribuciones, apartados, budgetGroups, expenseCategories, transactions } from "./db/schema";
 import { quincenaRango } from "./ranges";
@@ -214,7 +214,7 @@ export async function registrarContribucion(userId: string, apartadoId: number, 
     .values({ userId, apartadoId, anio, mes, quincena, monto, fecha: todayISO() })
     .onConflictDoUpdate({
       target: [apartadoContribuciones.apartadoId, apartadoContribuciones.anio, apartadoContribuciones.mes, apartadoContribuciones.quincena],
-      set: { monto },
+      set: { monto: sql`${apartadoContribuciones.monto} + ${monto}`, fecha: todayISO() },
     })
     .execute();
 }

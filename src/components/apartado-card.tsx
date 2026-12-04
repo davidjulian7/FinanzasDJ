@@ -133,13 +133,11 @@ export function ApartadoCard({
           size="sm"
           variant={registradoHoy ? "secondary" : "outline"}
           className="flex-1"
-          disabled={busy || registradoHoy}
+          disabled={busy}
           onClick={() => onApartar(apartado)}
         >
           {registradoHoy ? (
-            <>
-              <Check className="size-3.5" /> Apartado esta quincena
-            </>
+            <><PiggyBank className="size-3.5" /> Agregar dinero</>
           ) : (
             <>
               <PiggyBank className="size-3.5" /> Apartar {formatCurrency(apartado.cuotaEfectiva)}

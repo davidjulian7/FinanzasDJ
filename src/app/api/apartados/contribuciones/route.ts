@@ -33,7 +33,8 @@ export async function POST(req: NextRequest) {
     if (!apartado) return apiError("Apartado no encontrado", 404);
     if (!apartado.activo) return apiError("El apartado está inactivo");
 
-    const monto = cuotaEfectiva(apartado);
+    const monto = Number(body.monto ?? cuotaEfectiva(apartado));
+    if (!Number.isFinite(monto) || monto <= 0) return apiError("El monto debe ser mayor a cero");
     await registrarContribucion(user.id, apartadoId, anio, mes, quincena, monto);
 
     return NextResponse.json({ ok: true, monto, apartadoId });

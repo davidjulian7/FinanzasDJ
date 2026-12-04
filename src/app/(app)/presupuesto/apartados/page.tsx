@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Plus } from "lucide-react";
+import { Input } from "@/components/ui/input";
 import { api } from "@/lib/api";
 import { formatCurrency } from "@/lib/format";
 import { Button } from "@/components/ui/button";
@@ -20,6 +21,8 @@ export default function ApartadosPage() {
   const [editing, setEditing] = useState<ApartadoRow | null>(null);
   const [paying, setPaying] = useState<ApartadoRow | null>(null);
   const [deleting, setDeleting] = useState<ApartadoRow | null>(null);
+  const [contributionTarget, setContributionTarget] = useState<ApartadoRow | null>(null);
+  const [contributionAmount, setContributionAmount] = useState("");
 
   const cargar = useCallback(async () => {
     setLoading(true);
@@ -48,6 +51,14 @@ export default function ApartadosPage() {
   }, [activos]);
 
   async function apartar(a: ApartadoRow) {
+    setContributionAmount(String(a.cuotaEfectiva));
+    setContributionTarget(a);
+  }
+
+  async function confirmarAporte() {
+    const a = contributionTarget;
+    const amount = Number(contributionAmount);
+    if (!a || !Number.isFinite(amount) || amount <= 0) return toast.error("Ingresa un monto mayor a cero");
     setBusyId(a.id);
     try {
       await api.post("/api/apartados/contribuciones", {
@@ -55,9 +66,11 @@ export default function ApartadosPage() {
         anio: a.apartadoQuincena.anio,
         mes: a.apartadoQuincena.mes,
         quincena: a.apartadoQuincena.quincena,
+        monto: amount,
       });
-      toast.success(`Apartado ${formatCurrency(a.cuotaEfectiva)} para ${a.nombre}`);
-      cargar();
+      toast.success(`Agregaste ${formatCurrency(amount)} a ${a.nombre}`);
+      setContributionTarget(null);
+      await cargar();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "No se pudo apartar");
     } finally {
@@ -187,6 +200,29 @@ export default function ApartadosPage() {
         apartado={paying}
         onSaved={cargar}
       />
+
+      <Dialog open={contributionTarget !== null} onOpenChange={(open) => { if (!open && busyId === null) setContributionTarget(null); }}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Agregar dinero al apartado</DialogTitle>
+            <DialogDescription>{contributionTarget?.nombre}: ya llevas {formatCurrency(contributionTarget?.juntado ?? 0)} juntados.</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3">
+            <div className="flex gap-2">
+              <Button type="button" variant="outline" className="flex-1" onClick={() => contributionTarget && setContributionAmount(String(Math.round(contributionTarget.cuotaEfectiva * 50) / 100))}>Mitad ({formatCurrency((contributionTarget?.cuotaEfectiva ?? 0) / 2)})</Button>
+              <Button type="button" variant="outline" className="flex-1" onClick={() => contributionTarget && setContributionAmount(String(contributionTarget.cuotaEfectiva))}>Completo ({formatCurrency(contributionTarget?.cuotaEfectiva ?? 0)})</Button>
+            </div>
+            <div className="space-y-2">
+              <label htmlFor="contribution-amount" className="text-sm font-medium">Monto a agregar</label>
+              <Input id="contribution-amount" type="number" min="0.01" step="0.01" value={contributionAmount} onChange={(e) => setContributionAmount(e.target.value)} />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setContributionTarget(null)} disabled={busyId !== null}>Cancelar</Button>
+            <Button onClick={confirmarAporte} disabled={busyId !== null || !contributionTarget}>{busyId === contributionTarget?.id ? "Guardando…" : "Agregar aporte"}</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       <Dialog open={deleting !== null} onOpenChange={(open) => { if (!open && busyId === null) setDeleting(null); }}>
         <DialogContent>

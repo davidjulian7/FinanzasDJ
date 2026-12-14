@@ -34,29 +34,29 @@ export function AccountCard({
   return (
     <div className="glass glow-hover group relative overflow-hidden rounded-2xl border border-border p-5">
       <div className="absolute inset-x-0 top-0 h-1" style={{ background: `linear-gradient(90deg, ${cuenta.color}, ${cuenta.color}55)` }} />
-      <div className="flex items-start justify-between">
-        <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="flex min-w-0 flex-1 items-center gap-3">
           <div
-            className="icon-tile flex size-11 items-center justify-center rounded-xl"
+            className="icon-tile flex size-11 shrink-0 items-center justify-center rounded-xl"
             style={{ "--icon-color": visibleIconColor(cuenta.color) } as React.CSSProperties}
           >
             <IconByName name={cuenta.icono} className="size-5" />
           </div>
-          <div>
-            <p className="font-semibold leading-tight">{cuenta.nombre}</p>
+          <div className="min-w-0">
+            <p className="break-words font-semibold leading-tight">{cuenta.nombre}</p>
             <p className="text-xs text-muted-foreground">{TIPO_LABEL[cuenta.tipo] ?? cuenta.tipo}</p>
           </div>
         </div>
         {(onEdit || onDelete) && (
-          <div className="flex gap-1 opacity-100 transition-opacity md:opacity-0 md:group-hover:opacity-100">
+          <div className="ml-auto flex shrink-0 gap-2">
             {onEdit && (
-              <Button variant="ghost" size="icon" className="size-8" onClick={() => onEdit(cuenta)}>
-                <Pencil className="size-3.5" />
+              <Button variant="outline" size="icon" className="size-11" aria-label={`Editar cuenta ${cuenta.nombre}`} title="Editar cuenta" onClick={() => onEdit(cuenta)}>
+                <Pencil className="size-4" />
               </Button>
             )}
             {onDelete && (
-              <Button variant="ghost" size="icon" className="size-8 text-destructive" onClick={() => onDelete(cuenta)}>
-                <Trash2 className="size-3.5" />
+              <Button variant="outline" size="icon" className="size-11 text-destructive" aria-label={`Eliminar cuenta ${cuenta.nombre}`} title="Eliminar cuenta" onClick={() => onDelete(cuenta)}>
+                <Trash2 className="size-4" />
               </Button>
             )}
           </div>

@@ -221,7 +221,7 @@ export default function TransactionsPage() {
             <Table>
               <TableHeader>
                 <TableRow className="hover:bg-transparent">
-                  <TableHead className="w-[220px]">Descripción</TableHead>
+                  <TableHead className="w-55">Descripción</TableHead>
                   <TableHead>Cuenta</TableHead>
                   <TableHead>Categoría</TableHead>
                   <TableHead>Tipo</TableHead>

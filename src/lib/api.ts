@@ -59,19 +59,50 @@ async function rawRequest<T>(method: string, url: string, body?: unknown, cache?
   return res.json() as Promise<T>;
 }
 
-async function cacheResponse<T>(store: StoreName, data: T): Promise<void> {
+async function cacheResponse<T>(store: StoreName, data: T, url: string): Promise<void> {
   if (data === undefined || data === null) return;
   try {
     if (Array.isArray(data)) {
-      if (data.length > 0) {
-        await idb.clearStore(store);
-        await idb.putMany(store, data as unknown as object[]);
-      }
+      // También vaciar cuando el servidor no devuelve filas: si no, sobreviven datos viejos.
+      await idb.clearStore(store);
+      if (data.length > 0) await idb.putMany(store, data as unknown as object[]);
     } else if (typeof data === "object") {
       await idb.clearStore(store);
       await idb.put(store, data as unknown as object);
+    } else {
+      return;
     }
+    guardarQueryCache(store, url);
   } catch { /* noop */ }
+}
+
+// Cada consulta se cachea por separado: los datos de un rango o filtro nunca
+// deben servirse como si fueran de otra consulta.
+const QUERY_CACHE_KEY = "finanzas-cache-query";
+
+function leerQueryCache(store: StoreName): string | null {
+  try {
+    const raw = localStorage.getItem(QUERY_CACHE_KEY);
+    if (!raw) return null;
+    return (JSON.parse(raw) as Record<string, string>)[store] ?? null;
+  } catch {
+    return null;
+  }
+}
+
+function guardarQueryCache(store: StoreName, url: string): void {
+  try {
+    const raw = localStorage.getItem(QUERY_CACHE_KEY);
+    const map = raw ? (JSON.parse(raw) as Record<string, string>) : {};
+    map[store] = url;
+    localStorage.setItem(QUERY_CACHE_KEY, JSON.stringify(map));
+  } catch { /* noop */ }
+}
+
+async function desdeCaché<T>(store: StoreName, url: string): Promise<T | null> {
+  if (leerQueryCache(store) !== url) return null;
+  const cached = await idb.getAll(store);
+  return cached.length > 0 ? (cached as T) : null;
 }
 
 async function request<T>(method: string, url: string, body?: unknown, cache?: RequestCache, requireOnline = false): Promise<T> {
@@ -81,21 +112,24 @@ async function request<T>(method: string, url: string, body?: unknown, cache?: R
     if (isOnline()) {
       try {
         const data = await rawRequest<T>(method, url, body, cache);
-        if (store) await cacheResponse(store, data);
+        if (store) await cacheResponse(store, data, url);
         return data;
-      } catch {
+      } catch (e) {
+        // Un error del servidor (401, 429, 500…) debe mostrarse; el caché solo
+        // cubre fallos reales de red o cuando no hay conexión.
+        if (e instanceof ApiError) throw e;
         if (store) {
-          const cached = await idb.getAll(store);
-          if (cached.length > 0) return cached as T;
+          const cached = await desdeCaché<T>(store, url);
+          if (cached !== null) return cached;
         }
         throw new ApiError(0, "Sin conexión");
       }
     } else {
       if (store) {
-        const cached = await idb.getAll(store);
-        if (cached.length > 0) return cached as T;
+        const cached = await desdeCaché<T>(store, url);
+        if (cached !== null) return cached;
       }
-      throw new ApiError(0, "Sin conexión y sin datos en caché");
+      throw new ApiError(0, "Sin conexión y sin datos guardados para este período");
     }
   }
 

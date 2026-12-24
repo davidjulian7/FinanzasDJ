@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
@@ -8,6 +8,7 @@ import { Wallet, Droplets, TrendingDown, TrendingUp, Plus, ArrowRight } from "lu
 import { toast } from "sonner";
 import { useRangeDates } from "@/stores/range";
 import { api, DATA_CHANGED_EVENT, isOnline } from "@/lib/api";
+import { useRefetchOnFocus } from "@/lib/use-refetch-on-focus";
 import type { DashboardData } from "@/lib/types";
 import type { CreditCardNotification } from "@/lib/credit-card-notifications";
 import type { AjusteStatus } from "@/lib/ajuste";
@@ -28,6 +29,8 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true);
   const [modalOpen, setModalOpen] = useState(false);
   const [refresh, setRefresh] = useState(0);
+  const refrescar = useCallback(() => setRefresh((r) => r + 1), []);
+  const cargaId = useRef(0);
 
   useEffect(() => {
     async function checkAjuste() {
@@ -44,18 +47,21 @@ export default function DashboardPage() {
   }, [router]);
 
   const cargar = useCallback(async () => {
+    const id = ++cargaId.current;
     setLoading(true);
     try {
       const d = await api.get<DashboardData>(`/api/dashboard?from=${range.from}&to=${range.to}`);
+      if (id !== cargaId.current) return; // una carga más reciente ya corrió: no pisar sus datos
       setData(d);
     } catch {
+      if (id !== cargaId.current) return;
       if (!isOnline()) {
         if (!data) toast.error("Sin conexión. Abre la app con internet primero para cachear datos.");
       } else {
         toast.error("No se pudo cargar el dashboard");
       }
     } finally {
-      setLoading(false);
+      if (id === cargaId.current) setLoading(false);
     }
   }, [range.from, range.to]);
 
@@ -64,17 +70,19 @@ export default function DashboardPage() {
   }, [cargar, refresh]);
 
   useEffect(() => {
-    const bump = () => setRefresh((r) => r + 1);
     const onShow = (e: PageTransitionEvent) => {
-      if (e.persisted) bump();
+      if (e.persisted) refrescar();
     };
-    window.addEventListener(DATA_CHANGED_EVENT, bump);
+    window.addEventListener(DATA_CHANGED_EVENT, refrescar);
     window.addEventListener("pageshow", onShow);
     return () => {
-      window.removeEventListener(DATA_CHANGED_EVENT, bump);
+      window.removeEventListener(DATA_CHANGED_EVENT, refrescar);
       window.removeEventListener("pageshow", onShow);
     };
-  }, []);
+  }, [refrescar]);
+
+  // Al volver a la pestaña se recarga: lo guardado desde otro dispositivo aparece sin recargar a mano.
+  useRefetchOnFocus(refrescar);
 
   useEffect(() => {
     async function checkNotifications() {

@@ -103,7 +103,7 @@ src/
 - **Autenticación con Supabase**: login/registro por correo y contraseña con confirmación de email, sesión en cookies `SameSite=Strict` (`Secure` en producción) y protección CSRF por header `Origin`.
 - **Seguridad por fila**: las tablas del usuario están protegidas con RLS; el acceso por API usa el service role del servidor, y cada consulta filtra por `user_id` de la sesión.
 - **Saldos automáticos**: registrar, editar o eliminar un movimiento ajusta los saldos de las cuentas (los gastos en tarjeta de crédito suman a la deuda; pagar tarjeta es una transferencia hacia ella). Los pagos de cuotas y deudas usan transacciones con bloqueos para evitar doble cobro.
-- **Filtro de tiempo global**: el selector del dashboard (Hoy / 7 días / Este mes / 3 meses / Este año / Todo / rango personalizado) re-consulta los datos sin recargar la página.
+- **Filtro de tiempo global**: el selector del dashboard (Hoy / 7 días / Este mes / 3 meses / Este año / Todo / rango personalizado) re-consulta los datos sin recargar la página. El período se guarda en la cuenta (`/api/settings/rango`) y se sincroniza entre dispositivos (gana el cambio más reciente).
 - **Patrimonio**: sumatoria de cuentas (las de crédito restan). La evolución se reconstruye desde los movimientos del período.
 - **Presupuesto 50/30/20**: el editor distribuye los ingresos de la quincena entre Necesidades / Deseos / Ahorro y asigna montos por categoría, con gastos recurrentes y apartados.
 - **Cuotas**: registrá una compra financiada con tasa anual y la app calcula la cuota y registra cada pago.

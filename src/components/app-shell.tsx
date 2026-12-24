@@ -22,6 +22,7 @@ import {
 import { useAuthStore } from "@/stores/auth";
 import { api } from "@/lib/api";
 import { Button } from "@/components/ui/button";
+import { RangeSync } from "@/components/range-sync";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -92,6 +93,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-screen">
+      <RangeSync />
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-border/80 bg-sidebar/90 backdrop-blur-xl md:flex">
         <Link href="/dashboard" className="flex items-center gap-3 px-6 py-6">
           <div className="btn-gradient flex size-10 items-center justify-center rounded-xl shadow-lg shadow-slate-900/40">

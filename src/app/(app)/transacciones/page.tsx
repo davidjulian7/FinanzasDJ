@@ -1,11 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Download, Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { useRangeDates } from "@/stores/range";
 import { useReference } from "@/stores/reference";
-import { api } from "@/lib/api";
+import { api, ApiError } from "@/lib/api";
+import { useRefetchOnFocus } from "@/lib/use-refetch-on-focus";
 import type { TxRow, TxTipo } from "@/lib/types";
 import { formatCurrency } from "@/lib/format";
 import { DateRangePicker } from "@/components/date-range-picker";
@@ -53,8 +54,11 @@ export default function TransactionsPage() {
   const [editando, setEditando] = useState<TxRow | null>(null);
   const [eliminando, setEliminando] = useState<TxRow | null>(null);
   const [refresh, setRefresh] = useState(0);
+  const refrescar = useCallback(() => setRefresh((r) => r + 1), []);
+  const cargaId = useRef(0);
 
   const cargar = useCallback(async () => {
+    const id = ++cargaId.current;
     setRefreshing(true);
     const params = new URLSearchParams();
     params.set("from", range.from);
@@ -64,18 +68,24 @@ export default function TransactionsPage() {
     if (tipo && tipo !== "all") params.set("tipo", tipo);
     try {
       const txs = await api.get<TxRow[]>(`/api/transactions?${params.toString()}`);
+      if (id !== cargaId.current) return; // una carga más reciente ya corrió: no pisar sus datos
       setRows(txs);
-    } catch {
-      toast.error("No se pudieron cargar las transacciones");
+    } catch (e) {
+      if (id !== cargaId.current) return;
+      const motivo = e instanceof ApiError && e.status !== 0 ? `: ${e.message}` : "";
+      toast.error(`No se pudieron cargar las transacciones${motivo}`);
       setRows((prev) => prev ?? []);
     } finally {
-      setRefreshing(false);
+      if (id === cargaId.current) setRefreshing(false);
     }
   }, [range.from, range.to, accountId, categoriaId, tipo]);
 
   useEffect(() => {
     cargar();
   }, [cargar, refresh]);
+
+  // Al volver a la pestaña se recarga: lo guardado desde otro dispositivo aparece sin recargar a mano.
+  useRefetchOnFocus(refrescar);
 
   const filtradas = useMemo(() => {
     if (!rows) return rows;
@@ -92,7 +102,7 @@ export default function TransactionsPage() {
     try {
       await api.delete(`/api/transactions/${eliminando.id}`);
       toast.success("Movimiento eliminado");
-      setRefresh((r) => r + 1);
+      refrescar();
     } catch (e) {
       setRows(prev);
       toast.error(e instanceof Error ? e.message : "No se pudo eliminar");
@@ -107,7 +117,7 @@ export default function TransactionsPage() {
         return existe ? prev.map((t) => (t.id === row.id ? row : t)) : [row, ...prev];
       });
     }
-    setRefresh((r) => r + 1);
+    refrescar();
   }
 
   function exportarCSV() {

@@ -65,6 +65,8 @@ Arriba tienes el selector de período: **Hoy**, **Últimos 7 días**, **Quincena
 
 > Todo lo que veas (gráficas, totales, transacciones) corresponde al período elegido. Cámbialo cuando quieras ver otro momento.
 
+> **El período se guarda en tu cuenta**: celular y computadora muestran el mismo. Si cambias el filtro en un dispositivo, el otro lo adopta al abrir la app o volver a su pestaña.
+
 ### Registrar un movimiento desde el Dashboard
 
 1. Toca el botón flotante **"Registrar movimiento"** (abajo a la derecha).

@@ -19,6 +19,36 @@ export const RANGE_PRESETS: Array<{ id: RangePreset; label: string }> = [
 
 const DAY = 86400000;
 
+/** Rango de fechas guardado en la cuenta para ver lo mismo en todos los dispositivos. */
+export interface RangoGuardado {
+  preset: RangePreset;
+  from: string;
+  to: string;
+  updatedAt: number;
+}
+
+export const RANGO_KEY = "rango";
+const FECHA_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+export function esRangoGuardado(v: unknown): v is RangoGuardado {
+  if (!v || typeof v !== "object") return false;
+  const o = v as Record<string, unknown>;
+  if (typeof o.preset !== "string" || !(o.preset === "custom" || RANGE_PRESETS.some((p) => p.id === o.preset))) {
+    return false;
+  }
+  if (typeof o.from !== "string" || typeof o.to !== "string") return false;
+  return typeof o.updatedAt === "number" && Number.isFinite(o.updatedAt);
+}
+
+/** Descarta valores corruptos y normaliza los presets (sus fechas se recalculan). */
+export function normalizarRango(v: unknown): RangoGuardado | null {
+  if (!esRangoGuardado(v)) return null;
+  if (v.preset === "custom") {
+    return FECHA_RE.test(v.from) && FECHA_RE.test(v.to) ? v : null;
+  }
+  return { ...v, from: "", to: "" };
+}
+
 export function computeRange(preset: RangePreset, from?: string, to?: string, today = new Date()): DateRange {
   const t = new Date(today.getFullYear(), today.getMonth(), today.getDate());
   switch (preset) {
